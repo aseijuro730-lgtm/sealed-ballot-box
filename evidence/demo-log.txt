@@ -1,0 +1,70 @@
+$ npm run demo  # seal (90s) + reveal --wait, Gnosis mainnet
+2026-12-18T12:14:35Z
+
+> sealed-ballot-box@1.0.0 demo
+> node src/cli.mjs seal --entrants examples/entrants.txt --winners 3 --reveal-in-seconds 90 --out evidence/demo-ballot.json && node src/cli.mjs reveal --ballot evidence/demo-ballot.json --entrants examples/entrants.txt --wait
+
+Waiting for BLST runtime to initialize...
+BLST runtime initialized.
+{
+  "sealed": "evidence/demo-ballot.json",
+  "app": "sealed-ballot-box",
+  "version": 1,
+  "network": "gnosis",
+  "title": "Sealed Ballot Box draw",
+  "revealAt": 1797596167,
+  "revealAtIso": "2026-12-18T12:16:07.000Z",
+  "identity": "0x22a88a9bdd57d303d20440b669babef4e9c2c6c886f5cdf97a95bf25096e6ec4",
+  "identityPrefix": "0x78568988ffa7c5b8376f1a7a2d24422cbbec95b73f8b70b29d691a6eab2be07e",
+  "eon": 1,
+  "registryTx": "0x1bb2da4d4b5340bba43ebc753ce40a08d05b00854565e7c4b762a742b809fb0e",
+  "entrantsHash": "ee2b899189ddc138579e2911e5368f87edf05cbdd7588c8bc0a69841f5f4d4d3",
+  "entrantCount": 8,
+  "winnerCount": 3,
+  "ciphertext": "0x03b1222020ee78cc8a41f318905a93f04d9f128d…"
+}
+Publish ballot.json + the entrant list now. Winners stay sealed until revealAt.
+Waiting 83s until reveal…
+Waiting for BLST runtime to initialize...
+BLST runtime initialized.
+{
+  "title": "Sealed Ballot Box draw",
+  "revealAtIso": "2026-12-18T12:16:07.000Z",
+  "identity": "0x22a88a9bdd57d303d20440b669babef4e9c2c6c886f5cdf97a95bf25096e6ec4",
+  "payload": {
+    "app": "sealed-ballot-box",
+    "version": 1,
+    "title": "Sealed Ballot Box draw",
+    "entrantsHash": "ee2b899189ddc138579e2911e5368f87edf05cbdd7588c8bc0a69841f5f4d4d3",
+    "entrantCount": 8,
+    "seed": "0x1004954ebe30018a8a7a64ca30255d95370b6f93c08bbd7767313c3256f0e279",
+    "winnerCount": 3,
+    "winners": [
+      "alice.example",
+      "grace.example",
+      "dave.example"
+    ]
+  },
+  "verification": {
+    "ok": true,
+    "checks": {
+      "entrantsHashMatches": true,
+      "entrantCountMatches": true,
+      "winnersAreEntrants": true,
+      "winnersMatchSeedDraw": true,
+      "noDuplicateWinners": true
+    },
+    "winners": [
+      "alice.example",
+      "grace.example",
+      "dave.example"
+    ]
+  },
+  "tally": {
+    "alice.example": 1,
+    "grace.example": 1,
+    "dave.example": 1
+  }
+}
+exit=0
+2026-12-18T12:16:13Z

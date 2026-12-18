@@ -1,0 +1,20 @@
+{
+  "name": "sealed-ballot-box",
+  "version": "1.0.0",
+  "description": "Verifiable giveaway/undian reveals sealed with the Shutter API (threshold encryption, time trigger)",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.mjs seal --entrants examples/entrants.txt --winners 3 --reveal-in-seconds 90 --out evidence/demo-ballot.json && node src/cli.mjs reveal --ballot evidence/demo-ballot.json --entrants examples/entrants.txt --wait"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@shutter-network/shutter-sdk": "^0.0.2"
+  },
+  "type": "module",
+  "bin": {
+    "sealed-ballot-box": "src/cli.mjs"
+  }
+}

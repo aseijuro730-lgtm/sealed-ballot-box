@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sealed Ballot Box — verifier</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}
+textarea{width:100%;height:180px}pre{background:#111;color:#eee;padding:1rem;overflow:auto}
+button{padding:.6rem 1.2rem;font-size:1rem}</style></head>
+<body>
+<h1>Sealed Ballot Box — verifier</h1>
+<p>Paste a published <code>ballot.json</code>. After its reveal time this page
+fetches the decryption key from the Shutter API and asks the API to decrypt
+the commitment. For local decryption and full entrant-list verification use
+the CLI: <code>node src/cli.mjs reveal --ballot ballot.json --entrants entrants.txt</code>.</p>
+<textarea id="ballot" placeholder='{"network":"gnosis","identity":"0x…","ciphertext":"0x…","revealAtIso":"…"}'></textarea>
+<p><button id="go">Reveal / verify</button></p>
+<pre id="out">Waiting…</pre>
+<script>
+const bases={gnosis:"https://shutter-api.shutter.network/api",
+             chiado:"https://shutter-api.chiado.staging.shutter.network/api"};
+document.getElementById("go").onclick=async()=>{
+  const out=document.getElementById("out");
+  try{
+    const b=JSON.parse(document.getElementById("ballot").value);
+    const base=bases[b.network||"gnosis"];
+    out.textContent="Fetching decryption key…";
+    const kr=await fetch(`${base}/time/get_decryption_key?identity=${b.identity}`);
+    const kj=await kr.json();
+    if(!kr.ok) throw new Error("key not released yet: "+JSON.stringify(kj));
+    const dr=await fetch(`${base}/decrypt_commitment?identity=${b.identity}&encryptedCommitment=${b.ciphertext}`);
+    const dj=await dr.json();
+    if(!dr.ok) throw new Error("decrypt failed: "+JSON.stringify(dj));
+    const hex=(dj.message?.decrypted_message??dj.decrypted_message).replace(/^0x/,"");
+    const text=new TextDecoder().decode(Uint8Array.from(hex.match(/../g).map(h=>parseInt(h,16))));
+    out.textContent=JSON.stringify({title:b.title,revealAtIso:b.revealAtIso,
+      entrantsHash:b.entrantsHash,payload:JSON.parse(text)},null,2);
+  }catch(e){ out.textContent="Error: "+e.message; }
+};
+</script></body></html>
